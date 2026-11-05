@@ -1,36 +1,62 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>TorneosDeportivos - @yield('titulo')</title>
+    <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
+</head>
+<body>
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
-
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
-
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
+    <header class="encabezado">
+        <div>
+            <a href="{{ route('bienvenida') }}" style="color: var(--color-blanco); text-decoration: none; font-size: 1.2rem;">
+                🏆 <strong>TorneosDeportivos</strong>
+            </a>
         </div>
-    </body>
+
+        <nav class="menu-nav">
+            @guest
+                <a href="{{ route('bienvenida') }}">Inicio</a>
+                <a href="{{ route('login') }}">Iniciar Sesión</a>
+                <a href="{{ route('register') }}" class="btn-acento">Registrarse</a>
+            @endguest
+
+            @auth
+                <a href="{{ route('bienvenida') }}">Inicio</a>
+
+                @if(Auth::user()->tipo === 'organizador')
+                    <a href="{{ route('organizador.dashboard') }}">Dashboard Organizador</a>
+                    <a href="{{ route('organizador.torneos.tabla') }}">Gestión de Torneos</a>
+                @endif
+
+                @if(Auth::user()->tipo === 'participante')
+                    <a href="{{ route('participante.dashboard') }}">Mi Panel</a>
+                    <a href="{{ route('participante.fixture.tabla') }}">Fixture y Posiciones</a>
+                @endif
+
+                <span style="margin: 0 0.5rem; opacity: 0.85;">| 👤 {{ Auth::user()->name }} ({{ ucfirst(Auth::user()->tipo) }})</span>
+
+                <form method="POST" action="{{ route('logout') }}" style="display:inline; margin-left: 0.5rem;">
+                    @csrf
+                    <button type="submit" class="btn-secundario">Cerrar Sesión</button>
+                </form>
+            @endauth
+        </nav>
+    </header>
+
+    <main class="contenedor">
+        @if(session('mensaje'))
+            <div class="panel" style="border-left: 4px solid var(--color-acento);">
+                <strong>Aviso:</strong> {{ session('mensaje') }}
+            </div>
+        @endif
+
+        @yield('contenido')
+    </main>
+
+    <footer class="pie-pagina">
+        <p>TorneosDeportivos - Fútbol Amateur, eSports y Tenis | Lenguaje de Programación III (UDH 2026)</p>
+    </footer>
+
+</body>
 </html>

@@ -55,7 +55,7 @@
     </main>
 
     <footer class="pie-pagina">
-        <p>TorneosDeportivos - Fútbol Amateur, eSports y Tenis | Lenguaje de Programación III (UDH 2026)</p>
+        <p>TorneosDeportivos - Fútbol Amateur, eSports y Tenis </p>
     </footer>
 
 </body>

@@ -9,19 +9,21 @@
 
         <div class="campo-form">
             <label for="nombre_equipo">Nombre del Equipo o Participante</label>
-            <input type="text" id="nombre_equipo" name="nombre_equipo" value="{{ old('nombre_equipo') }}">
+            <input type="text" id="nombre_equipo" name="nombre_equipo" value="{{ old('nombre_equipo') }}" placeholder="Ej. Los Halcones de Huánuco">
             @error('nombre_equipo') <div class="texto-error">{{ $message }}</div> @enderror
         </div>
 
         <div class="campo-form">
-            <label for="torneo_seleccionado">Seleccionar Torneo</label>
-            <select id="torneo_seleccionado" name="torneo_seleccionado">
+            <label for="torneo_id">Seleccionar Torneo Disponible</label>
+            <select id="torneo_id" name="torneo_id">
                 <option value="">-- Elige un torneo --</option>
                 @foreach($torneosActivos as $torneo)
-                    <option value="{{ $torneo }}">{{ $torneo }}</option>
+                    <option value="{{ $torneo->id }}" {{ old('torneo_id') == $torneo->id ? 'selected' : '' }}>
+                        {{ $torneo->nombre }} ({{ $torneo->disciplina }} - {{ $torneo->formato }})
+                    </option>
                 @endforeach
             </select>
-            @error('torneo_seleccionado') <div class="texto-error">{{ $message }}</div> @enderror
+            @error('torneo_id') <div class="texto-error">{{ $message }}</div> @enderror
         </div>
 
         <div class="campo-form">
@@ -36,7 +38,7 @@
             @error('correo_notificacion') <div class="texto-error">{{ $message }}</div> @enderror
         </div>
 
-        <button type="submit" class="btn-acento">Enviar Inscripción</button>
+        <button type="submit" class="btn-acento">Registrar Equipo</button>
     </form>
 </div>
 @endsection

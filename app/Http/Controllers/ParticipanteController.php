@@ -3,32 +3,40 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Torneo;
+use App\Models\Equipo;
+use App\Models\Partido;
 
 class ParticipanteController extends Controller
 {
     public function dashboard()
     {
-        $notificaciones = [
-            'Tu equipo tiene un partido programado para este sábado a las 15:00 hrs.',
-            'Recuerda verificar el fixture actualizado en la tabla de posiciones.',
-        ];
+        $misEquipos = Equipo::with('torneo')
+            ->where('user_id', Auth::id())
+            ->orWhere('correo_notificacion', Auth::user()->email)
+            ->get();
 
-        return view('participante.dashboard', ['notificaciones' => $notificaciones]);
+        $proximosPartidos = Partido::with('torneo')
+            ->where('marcador', 'Pendiente')
+            ->get();
+
+        return view('participante.dashboard', [
+            'misEquipos' => $misEquipos,
+            'proximosPartidos' => $proximosPartidos,
+        ]);
     }
 
     public function tablaFixture()
     {
-        // Arreglos estáticos de posiciones y fixture (Sin base de datos)
-        $tablaPosiciones = [
-            ['puesto' => 1, 'equipo' => 'Real Sistemas FC', 'pj' => 3, 'pg' => 3, 'pe' => 0, 'pp' => 0, 'puntos' => 9],
-            ['puesto' => 2, 'equipo' => 'Ingeniería UDH', 'pj' => 3, 'pg' => 2, 'pe' => 0, 'pp' => 1, 'puntos' => 6],
-            ['puesto' => 3, 'equipo' => 'Atlético Amarilis', 'pj' => 3, 'pg' => 1, 'pe' => 0, 'pp' => 2, 'puntos' => 3],
-        ];
+        $tablaPosiciones = Equipo::with('torneo')
+            ->orderByDesc('puntos')
+            ->orderByDesc('pg')
+            ->get();
 
-        $calendarioPartidos = [
-            ['jornada' => 'Fecha 1', 'enfrentamiento' => 'Real Sistemas FC vs Ingeniería UDH', 'horario' => '10/11/2026 15:00', 'marcador' => '2 - 1'],
-            ['jornada' => 'Fecha 2', 'enfrentamiento' => 'Atlético Amarilis vs Deportivo Huallaga', 'horario' => '10/11/2026 17:00', 'marcador' => 'Pendiente'],
-        ];
+        $calendarioPartidos = Partido::with('torneo')
+            ->orderBy('id', 'asc')
+            ->get();
 
         return view('participante.tabla', [
             'tablaPosiciones' => $tablaPosiciones,
@@ -38,20 +46,29 @@ class ParticipanteController extends Controller
 
     public function formularioInscripcion()
     {
-        $torneosActivos = ['Copa Relámpago Fútbol Amarilis', 'UDH Valorant Championship'];
+        $torneosActivos = Torneo::where('estado', 'Abierto')->get();
         return view('participante.formulario', ['torneosActivos' => $torneosActivos]);
     }
 
     public function procesarInscripcion(Request $request)
     {
-        $request->validate([
-            'nombre_equipo' => ['required', 'string', 'min:3'],
-            'torneo_seleccionado' => ['required', 'string'],
-            'nombre_capitan' => ['required', 'string'],
-            'correo_notificacion' => ['required', 'email'],
+        $datosValidados = $request->validate([
+            'nombre_equipo' => ['required', 'string', 'min:3', 'max:80', 'unique:equipos,nombre_equipo'],
+            'torneo_id' => ['required', 'exists:torneos,id'],
+            'nombre_capitan' => ['required', 'string', 'min:3', 'max:100'],
+            'correo_notificacion' => ['required', 'email', 'max:100'],
+        ]);
+
+        Equipo::create([
+            'torneo_id' => $datosValidados['torneo_id'],
+            'user_id' => Auth::id(),
+            'nombre_equipo' => $datosValidados['nombre_equipo'],
+            'nombre_capitan' => $datosValidados['nombre_capitan'],
+            'correo_notificacion' => $datosValidados['correo_notificacion'],
+            'pj' => 0, 'pg' => 0, 'pe' => 0, 'pp' => 0, 'puntos' => 0,
         ]);
 
         return redirect()->route('participante.fixture.tabla')
-            ->with('mensaje', 'Inscripción de equipo validada correctamente (Hito 1 sin BD).');
+            ->with('mensaje', '¡Inscripción exitosa! El equipo "' . $datosValidados['nombre_equipo'] . '" fue registrado en la base de datos MySQL.');
     }
 }

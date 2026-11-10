@@ -1,0 +1,11 @@
+10/11/2026 -- Creación de la rama feature/modulo-cliente y configuración de la conexión a MySQL en el archivo .env apuntando a Laragon. -- Dificultad: Conflicto inicial con el controlador SQLite.
+Solución: Limpieza de caché con php artisan config:clear y ajuste de credenciales root
+
+Desarrollo de las migraciones para las tablas relacionales (torneos, equipos, partidos) y diseño de modelos Eloquent. -- Dificultad: Definición de claves foráneas en cascada.
+Solución: Se estructuraron los campos foreignId con restricciones de borrado adecuadas.
+
+Implementación de seeders (TorneoSeeder, UserSeeder) y actualización de controladores ParticipanteController y OrganizadorController -- Dificultad: Datos duplicados al re-ejecutar migraciones.
+Solución: Uso del comando php artisan migrate:fresh --seed para reiniciar el entorno limpiamente.
+
+Actualización de vistas Blade del cliente, pruebas de formularios con validadores @error y registro de commits en GitHub. -- Dificultad: Sincronización de ramas y Pull Requests hacia develop y main.
+Solución: Ejecución de fusiones locales y cierre de PRs en el repositorio remoto.

@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 5000);
     }
 
+    // 2. Insertar buscador dinámico en tiempo real sobre la primera tabla de datos
     const primeraTabla = document.querySelector('.tabla-datos');
     if (primeraTabla) {
         const contenedorBuscador = document.createElement('div');

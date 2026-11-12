@@ -3,7 +3,7 @@
     --color-acento: #10B981;      
     --color-acento-hover: #059669;
     --color-fondo: #F8FAFC;       
-    --color-superficie: #FFFFFF; 
+    --color-superficie: #FFFFFF;  
     --color-texto: #0F172A;
     --color-texto-suave: #64748B;
     --color-borde: #E2E8F0;
@@ -111,16 +111,119 @@ body {
     margin-bottom: 2rem;
     box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.07);
     border: 1px solid var(--color-borde);
-    transition: transform 0.2s ease;
 }
 
 .panel h2 {
     color: var(--color-primario);
     font-size: 1.35rem;
     margin-bottom: 1.25rem;
-    padding-bottom: 0.65rem;
+    padding-bottom: 0.5rem;
     border-bottom: 3px solid var(--color-acento);
     display: inline-block;
+}
+
+.hero-banner {
+    background: linear-gradient(135deg, var(--color-primario) 0%, #1E293B 100%);
+    color: #FFFFFF;
+    padding: 3.5rem 2.5rem;
+    border-radius: 16px;
+    margin-bottom: 2.5rem;
+    text-align: center;
+    border-bottom: 5px solid var(--color-acento);
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
+}
+
+.hero-banner h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+    letter-spacing: -0.5px;
+}
+
+.hero-banner h1 span {
+    color: var(--color-acento);
+}
+
+.hero-banner p {
+    font-size: 1.1rem;
+    color: #CBD5E1;
+    max-width: 720px;
+    margin: 0 auto 2rem auto;
+}
+
+.hero-acciones {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.btn-secundario-hero {
+    background-color: transparent;
+    color: #FFFFFF;
+    border: 2px solid #94A3B8;
+    padding: 0.7rem 1.4rem;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-secundario-hero:hover {
+    border-color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.grilla-deportes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.tarjeta-deporte {
+    background-color: var(--color-superficie);
+    border-radius: 12px;
+    padding: 1.75rem;
+    border: 1px solid var(--color-borde);
+    border-top: 4px solid var(--color-acento);
+    box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tarjeta-deporte:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 20px -5px rgba(15, 23, 42, 0.12);
+}
+
+.icono-deporte {
+    font-size: 2.2rem;
+    margin-bottom: 0.75rem;
+    display: inline-block;
+}
+
+.tarjeta-deporte h3 {
+    color: var(--color-primario);
+    font-size: 1.25rem;
+    margin-bottom: 0.6rem;
+}
+
+.tarjeta-deporte p {
+    color: #475569;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+}
+
+.etiqueta-formato {
+    display: inline-block;
+    background-color: #ECFDF5;
+    color: #065F46;
+    border: 1px solid var(--color-acento);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
 }
 
 .buscador-contenedor {
@@ -144,6 +247,7 @@ body {
     border-color: var(--color-acento);
 }
 
+/* Tablas Deportivas */
 .tabla-datos {
     width: 100%;
     border-collapse: collapse;

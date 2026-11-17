@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Http\Controllers;
 
@@ -11,28 +11,18 @@ use Illuminate\View\View;
 
 class ParticipanteController extends Controller
 {
-    /**
-     * Muestra el panel principal del participante con el resumen de torneos y equipos activos.
-     *
-     * @return View Vista del dashboard del participante con contadores actualizados.
-     */
     public function index(): View
     {
         $totalTorneos = Torneo::count();
         $misEquipos = Equipo::with('torneo')->latest()->take(5)->get();
-        $proximosPartidos = Partido::with('torneo')->where('estado', 'Programado')->take(3)->get();
+        $proximosPartidos = Partido::with('torneo')->take(3)->get();
 
         return view('participante.dashboard', compact('totalTorneos', 'misEquipos', 'proximosPartidos'));
     }
 
-    /**
-     * Obtiene la tabla de posiciones ordenada por puntaje y el fixture de partidos desde MySQL.
-     *
-     * @return View Vista con el listado de posiciones y programación de encuentros.
-     */
     public function tablaFixture(): View
     {
-        $posiciones = Equipo::with('torneo')
+        $tablaPosiciones = Equipo::with('torneo')
             ->orderByDesc('puntos')
             ->orderByDesc('pg')
             ->get();
@@ -41,27 +31,19 @@ class ParticipanteController extends Controller
             ->orderBy('id', 'asc')
             ->get();
 
-        return view('participante.tabla', compact('posiciones', 'fixture'));
+        $calendarioPartidos = $fixture;
+
+        return view('participante.tabla', compact('tablaPosiciones', 'fixture', 'calendarioPartidos'));
     }
 
-    /**
-     * Muestra el formulario para inscribir un nuevo equipo en los torneos con cupos abiertos.
-     *
-     * @return View Vista del formulario de inscripción con la colección de torneos disponibles.
-     */
     public function formularioInscripcion(): View
     {
         $torneos = Torneo::orderBy('nombre')->get();
+        $torneosActivos = $torneos;
 
-        return view('participante.formulario', compact('torneos'));
+        return view('participante.formulario', compact('torneos', 'torneosActivos'));
     }
 
-    /**
-     * Valida y almacena la inscripción de un nuevo equipo en la base de datos MySQL.
-     *
-     * @param Request $request Datos enviados desde el formulario (torneo_id, nombre, capitan, email_contacto).
-     * @return RedirectResponse Redirección a la vista de fixture y posiciones con mensaje de confirmación.
-     */
     public function guardarInscripcion(Request $request): RedirectResponse
     {
         $datos = $request->validate([

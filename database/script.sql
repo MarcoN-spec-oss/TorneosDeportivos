@@ -1,8 +1,4 @@
-﻿-- =========================================================================
--- SCRIPT SQL ACTUALIZADO - PROYECTO TORNEOS DEPORTIVOS (HITO 3 - 75% AVANCE)
--- Base de datos: torneos_deportivos (MySQL 8.0 / Laragon)
--- =========================================================================
-
+﻿
 CREATE DATABASE IF NOT EXISTS `torneos_deportivos` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `torneos_deportivos`;
 

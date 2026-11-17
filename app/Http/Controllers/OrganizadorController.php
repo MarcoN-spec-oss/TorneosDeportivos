@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Http\Controllers;
 
@@ -11,11 +11,6 @@ use Illuminate\View\View;
 
 class OrganizadorController extends Controller
 {
-    /**
-     * Muestra el panel de control del organizador con métricas generales en tiempo real.
-     *
-     * @return View Vista principal del organizador con indicadores de torneos, equipos y partidos.
-     */
     public function index(): View
     {
         $totalTorneos = Torneo::count();
@@ -23,42 +18,38 @@ class OrganizadorController extends Controller
         $totalPartidos = Partido::count();
         $ultimosTorneos = Torneo::latest()->take(5)->get();
 
+        $estadisticas = [
+            ['indicador' => 'Torneos Registrados', 'valor' => $totalTorneos],
+            ['indicador' => 'Equipos Inscritos', 'valor' => $totalEquipos],
+            ['indicador' => 'Partidos Programados', 'valor' => $totalPartidos],
+        ];
+
         return view('organizador.dashboard', compact(
             'totalTorneos',
             'totalEquipos',
             'totalPartidos',
-            'ultimosTorneos'
+            'ultimosTorneos',
+            'estadisticas'
         ));
     }
 
-    /**
-     * Lista todos los torneos registrados junto con el conteo de equipos inscritos en cada uno.
-     *
-     * @return View Vista de tabla administrativa de torneos.
-     */
+    public function dashboard(): View
+    {
+        return $this->index();
+    }
+
     public function tablaTorneos(): View
     {
-        $torneos = Torneo::withCount('equipos')->orderByDesc('fecha_inicio')->get();
+        $torneos = Torneo::withCount('equipos')->orderByDesc('id')->get();
 
         return view('organizador.tabla', compact('torneos'));
     }
 
-    /**
-     * Muestra el formulario de creación de un nuevo torneo deportivo.
-     *
-     * @return View Vista con el formulario de registro de torneo.
-     */
     public function formularioTorneo(): View
     {
         return view('organizador.formulario');
     }
 
-    /**
-     * Valida los datos del formulario y registra un nuevo torneo en la tabla torneos de MySQL.
-     *
-     * @param Request $request Datos del torneo (nombre, disciplina, formato, cupos, fecha_inicio).
-     * @return RedirectResponse Redirección a la tabla de gestión de torneos con alerta de éxito.
-     */
     public function guardarTorneo(Request $request): RedirectResponse
     {
         $datos = $request->validate([
@@ -81,5 +72,10 @@ class OrganizadorController extends Controller
         return redirect()
             ->route('organizador.torneos.tabla')
             ->with('mensaje', 'Torneo creado y publicado correctamente.');
+    }
+
+    public function procesarFormulario(Request $request): RedirectResponse
+    {
+        return $this->guardarTorneo($request);
     }
 }

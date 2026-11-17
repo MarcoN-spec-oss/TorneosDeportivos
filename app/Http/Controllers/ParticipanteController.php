@@ -1,74 +1,100 @@
-<?php
+﻿<?php
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Torneo;
 use App\Models\Equipo;
 use App\Models\Partido;
+use App\Models\Torneo;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ParticipanteController extends Controller
 {
-    public function dashboard()
+    /**
+     * Muestra el panel principal del participante con el resumen de torneos y equipos activos.
+     *
+     * @return View Vista del dashboard del participante con contadores actualizados.
+     */
+    public function index(): View
     {
-        $misEquipos = Equipo::with('torneo')
-            ->where('user_id', Auth::id())
-            ->orWhere('correo_notificacion', Auth::user()->email)
-            ->get();
+        $totalTorneos = Torneo::count();
+        $misEquipos = Equipo::with('torneo')->latest()->take(5)->get();
+        $proximosPartidos = Partido::with('torneo')->where('estado', 'Programado')->take(3)->get();
 
-        $proximosPartidos = Partido::with('torneo')
-            ->where('marcador', 'Pendiente')
-            ->get();
-
-        return view('participante.dashboard', [
-            'misEquipos' => $misEquipos,
-            'proximosPartidos' => $proximosPartidos,
-        ]);
+        return view('participante.dashboard', compact('totalTorneos', 'misEquipos', 'proximosPartidos'));
     }
 
-    public function tablaFixture()
+    /**
+     * Obtiene la tabla de posiciones ordenada por puntaje y el fixture de partidos desde MySQL.
+     *
+     * @return View Vista con el listado de posiciones y programación de encuentros.
+     */
+    public function tablaFixture(): View
     {
-        $tablaPosiciones = Equipo::with('torneo')
+        $posiciones = Equipo::with('torneo')
             ->orderByDesc('puntos')
             ->orderByDesc('pg')
             ->get();
 
-        $calendarioPartidos = Partido::with('torneo')
+        $fixture = Partido::with('torneo')
             ->orderBy('id', 'asc')
             ->get();
 
-        return view('participante.tabla', [
-            'tablaPosiciones' => $tablaPosiciones,
-            'calendarioPartidos' => $calendarioPartidos,
-        ]);
+        return view('participante.tabla', compact('posiciones', 'fixture'));
     }
 
-    public function formularioInscripcion()
+    /**
+     * Muestra el formulario para inscribir un nuevo equipo en los torneos con cupos abiertos.
+     *
+     * @return View Vista del formulario de inscripción con la colección de torneos disponibles.
+     */
+    public function formularioInscripcion(): View
     {
-        $torneosActivos = Torneo::where('estado', 'Abierto')->get();
-        return view('participante.formulario', ['torneosActivos' => $torneosActivos]);
+        $torneos = Torneo::orderBy('nombre')->get();
+
+        return view('participante.formulario', compact('torneos'));
     }
 
-    public function procesarInscripcion(Request $request)
+    /**
+     * Valida y almacena la inscripción de un nuevo equipo en la base de datos MySQL.
+     *
+     * @param Request $request Datos enviados desde el formulario (torneo_id, nombre, capitan, email_contacto).
+     * @return RedirectResponse Redirección a la vista de fixture y posiciones con mensaje de confirmación.
+     */
+    public function guardarInscripcion(Request $request): RedirectResponse
     {
-        $datosValidados = $request->validate([
-            'nombre_equipo' => ['required', 'string', 'min:3', 'max:80', 'unique:equipos,nombre_equipo'],
-            'torneo_id' => ['required', 'exists:torneos,id'],
-            'nombre_capitan' => ['required', 'string', 'min:3', 'max:100'],
-            'correo_notificacion' => ['required', 'email', 'max:100'],
+        $datos = $request->validate([
+            'torneo_id'      => 'required|exists:torneos,id',
+            'nombre'         => 'required|string|min:3|max:120',
+            'capitan'        => 'required|string|min:3|max:120',
+            'email_contacto' => 'required|email|max:150',
         ]);
+
+        $existeEquipo = Equipo::where('torneo_id', $datos['torneo_id'])
+            ->whereRaw('LOWER(nombre) = ?', [strtolower(trim($datos['nombre']))])
+            ->exists();
+
+        if ($existeEquipo) {
+            return back()
+                ->withErrors(['nombre' => 'Este equipo ya se encuentra inscrito en el torneo seleccionado.'])
+                ->withInput();
+        }
 
         Equipo::create([
-            'torneo_id' => $datosValidados['torneo_id'],
-            'user_id' => Auth::id(),
-            'nombre_equipo' => $datosValidados['nombre_equipo'],
-            'nombre_capitan' => $datosValidados['nombre_capitan'],
-            'correo_notificacion' => $datosValidados['correo_notificacion'],
-            'pj' => 0, 'pg' => 0, 'pe' => 0, 'pp' => 0, 'puntos' => 0,
+            'torneo_id'      => $datos['torneo_id'],
+            'nombre'         => trim($datos['nombre']),
+            'capitan'        => trim($datos['capitan']),
+            'email_contacto' => trim($datos['email_contacto']),
+            'pj'             => 0,
+            'pg'             => 0,
+            'pe'             => 0,
+            'pp'             => 0,
+            'puntos'         => 0,
         ]);
 
-        return redirect()->route('participante.fixture.tabla')
-            ->with('mensaje', '¡Inscripción exitosa! El equipo "' . $datosValidados['nombre_equipo'] . '" fue registrado en la base de datos MySQL.');
+        return redirect()
+            ->route('participante.fixture.tabla')
+            ->with('mensaje', 'Equipo inscrito exitosamente en el torneo.');
     }
 }

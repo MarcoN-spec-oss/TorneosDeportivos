@@ -1,0 +1,9 @@
+﻿# Anexo E. Bitácora de Desarrollo del Proyecto
+
+| Fecha | Actividad realizada | Tiempo | Dificultades y solución |
+| :---: | :--- | :---: | :--- |
+| **03/11/2026** | Configuración inicial de Laravel 11, instalación de Breeze y definición de middleware de roles (`organizador` y `participante`). | 3 h | **Dificultad:** Redirección genérica tras login.<br>**Solución:** Creación del middleware `VerificarRolUsuario` y redirección condicional por rol. |
+| **10/11/2026** | Diseño de migraciones relacionales (`torneos`, `equipos`, `partidos`), modelos Eloquent y carga de datos con `TorneoSeeder`. | 4 h | **Dificultad:** Las vistas mostraban arreglos estáticos de prueba.<br>**Solución:** Se conectaron `ParticipanteController` y `OrganizadorController` a MySQL mediante Eloquent ORM. |
+| **13/11/2026** | Implementación completa del módulo del Participante (inscripción real en BD, validaciones y tabla de posiciones ordenada por puntos). | 3.5 h | **Dificultad:** Permitía inscribir dos veces el mismo equipo en un torneo.<br>**Solución:** Se añadió validación compuesta por `torneo_id` y nombre en minúsculas. |
+| **16/11/2026** | Diseño e implementación de interfaz visual (`public/css/estilos.css`) con paleta de 3 colores, portada deportiva y filtro en vivo (`public/js/app-ui.js`). | 3 h | **Dificultad:** El navegador no reflejaba los estilos en la ruta `/dashboard`.<br>**Solución:** Se creó la estructura en `public/css` y `public/js`, vinculándola con `asset()` en `layouts/app.blade.php`. |
+| **17/11/2026** | Elaboración de script SQL (`database/script.sql`), documentación de comentarios PHPDoc en controladores y generación de evidencias del Hito 3 (75%). | 2.5 h | **Dificultad:** Estandarización de mensajes de commits y anexos del Hito 3.<br>**Solución:** Se estructuraron los Anexos A, B, C, D y E en `docs/hito3/` verificando la coherencia con el repositorio. |

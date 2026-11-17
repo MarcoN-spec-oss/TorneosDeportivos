@@ -1,49 +1,85 @@
-<?php
+﻿<?php
 
 namespace App\Http\Controllers;
 
+use App\Models\Equipo;
+use App\Models\Partido;
+use App\Models\Torneo;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class OrganizadorController extends Controller
 {
-    public function dashboard()
+    /**
+     * Muestra el panel de control del organizador con métricas generales en tiempo real.
+     *
+     * @return View Vista principal del organizador con indicadores de torneos, equipos y partidos.
+     */
+    public function index(): View
     {
-        $estadisticas = [
-            ['indicador' => 'Torneos Creados', 'valor' => 3],
-            ['indicador' => 'Equipos Inscritos', 'valor' => 24],
-            ['indicador' => 'Partidos Programados', 'valor' => 12],
-        ];
+        $totalTorneos = Torneo::count();
+        $totalEquipos = Equipo::count();
+        $totalPartidos = Partido::count();
+        $ultimosTorneos = Torneo::latest()->take(5)->get();
 
-        return view('organizador.dashboard', ['estadisticas' => $estadisticas]);
+        return view('organizador.dashboard', compact(
+            'totalTorneos',
+            'totalEquipos',
+            'totalPartidos',
+            'ultimosTorneos'
+        ));
     }
 
-    public function tablaTorneos()
+    /**
+     * Lista todos los torneos registrados junto con el conteo de equipos inscritos en cada uno.
+     *
+     * @return View Vista de tabla administrativa de torneos.
+     */
+    public function tablaTorneos(): View
     {
-        // Arreglo estático de torneos (Fútbol amateur, eSports, tenis) - Sin base de datos
-        $torneos = [
-            ['codigo' => 'TOR-01', 'nombre' => 'Copa Relámpago Fútbol Amarilis', 'disciplina' => 'Fútbol Amateur', 'formato' => 'Eliminación Directa', 'cupos' => 16, 'estado' => 'Abierto'],
-            ['codigo' => 'TOR-02', 'nombre' => 'UDH Valorant Championship', 'disciplina' => 'eSports', 'formato' => 'Fase de Grupos', 'cupos' => 8, 'estado' => 'En curso'],
-            ['codigo' => 'TOR-03', 'nombre' => 'Abierto de Tenis Huánuco', 'disciplina' => 'Tenis', 'formato' => 'Round-Robin', 'cupos' => 10, 'estado' => 'Finalizado'],
-        ];
+        $torneos = Torneo::withCount('equipos')->orderByDesc('fecha_inicio')->get();
 
-        return view('organizador.tabla', ['torneos' => $torneos]);
+        return view('organizador.tabla', compact('torneos'));
     }
 
-    public function formularioTorneo()
+    /**
+     * Muestra el formulario de creación de un nuevo torneo deportivo.
+     *
+     * @return View Vista con el formulario de registro de torneo.
+     */
+    public function formularioTorneo(): View
     {
         return view('organizador.formulario');
     }
 
-    public function procesarFormulario(Request $request)
+    /**
+     * Valida los datos del formulario y registra un nuevo torneo en la tabla torneos de MySQL.
+     *
+     * @param Request $request Datos del torneo (nombre, disciplina, formato, cupos, fecha_inicio).
+     * @return RedirectResponse Redirección a la tabla de gestión de torneos con alerta de éxito.
+     */
+    public function guardarTorneo(Request $request): RedirectResponse
     {
-        $request->validate([
-            'nombre_torneo' => ['required', 'string', 'min:5'],
-            'disciplina' => ['required', 'string'],
-            'formato' => ['required', 'string'],
-            'numero_equipos' => ['required', 'integer', 'min:2'],
+        $datos = $request->validate([
+            'nombre'       => 'required|string|min:4|max:150',
+            'disciplina'   => 'required|string|max:80',
+            'formato'      => 'required|string|max:80',
+            'cupos'        => 'required|integer|min:2|max:64',
+            'fecha_inicio' => 'required|date',
         ]);
 
-        return redirect()->route('organizador.torneos.tabla')
-            ->with('mensaje', 'Formulario de torneo validado correctamente (Simulación Hito 1 sin BD).');
+        Torneo::create([
+            'nombre'       => trim($datos['nombre']),
+            'disciplina'   => $datos['disciplina'],
+            'formato'      => $datos['formato'],
+            'cupos'        => $datos['cupos'],
+            'fecha_inicio' => $datos['fecha_inicio'],
+            'estado'       => 'Inscripciones Abiertas',
+        ]);
+
+        return redirect()
+            ->route('organizador.torneos.tabla')
+            ->with('mensaje', 'Torneo creado y publicado correctamente.');
     }
 }

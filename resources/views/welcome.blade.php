@@ -47,28 +47,4 @@
     </article>
 </section>
 
-<div class="panel">
-    <h2>⚡ Funcionalidades de la Plataforma</h2>
-    <table class="tabla-datos">
-        <thead>
-            <tr>
-                <th>Módulo</th>
-                <th>Acciones Principales</th>
-                <th>Acceso</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><strong>Módulo del Participante (Cliente)</strong></td>
-                <td>Inscripción de equipos en línea, consulta de calendario de partidos (Fixture) y tabla de posiciones en vivo desde MySQL.</td>
-                <td><span class="etiqueta-formato">Participantes Registrados</span></td>
-            </tr>
-            <tr>
-                <td><strong>Módulo del Organizador</strong></td>
-                <td>Creación de torneos, definición de cupos y formatos de competencia, y supervisión general de inscritos.</td>
-                <td><span class="etiqueta-formato">Administradores / Organizadores</span></td>
-            </tr>
-        </tbody>
-    </table>
-</div>
 @endsection

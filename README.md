@@ -8,8 +8,8 @@ Para recrear los usuarios de prueba, ejecutar `php artisan migrate:fresh --seed`
 
 | Tipo de Usuario | Correo Electrónico | Contraseña |
 | :--- | :--- | :--- |
-| **Organizador** | `organizador@udh.edu.pe` | `prueba1234` |
-| **Participante** | `participante@udh.edu.pe` | `prueba1234` |
+| **Organizador** | `organizador@torneo.com` | `12345678` |
+| **Participante** | `participante@torneo.com` | `12345678` |
 
 ## Matriz de Navegación por Tipo de Usuario
 
